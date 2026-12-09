@@ -1,0 +1,50 @@
+def heuristic(state, goal):
+    distance = 0
+    for i in range(9):
+        if state[i] != 0:
+            x1, y1 = divmod(i, 3)
+            j = goal.index(state[i])
+            x2, y2 = divmod(j, 3)
+            distance += abs(x1-x2) + abs(y1-y2)
+    return distance
+
+def astar(start, goal):
+    open_list = [(0, start, 0)]
+    visited = set()
+
+    while open_list:
+        open_list.sort()
+        f, state, g = open_list.pop(0)
+
+        if state == goal:
+            print("Goal Reached:", state)
+            return
+
+        if state in visited:
+            continue
+        visited.add(state)
+
+        i = state.index(0)
+
+        for move in [-3, 3, -1, 1]:
+            j = i + move
+
+            if 0 <= j < 9:
+                if move in [-1, 1] and i//3 != j//3:
+                    continue
+
+                new_state = list(state)
+                new_state[i], new_state[j] = new_state[j], new_state[i]
+                new_state = tuple(new_state)
+
+                if new_state not in visited:
+                    new_g = g + 1
+                    h = heuristic(list(new_state), list(goal))
+                    open_list.append((new_g + h, new_state, new_g))
+
+    print("No solution")
+
+start = (1, 2, 3, 4, 0, 6, 7, 5, 8)
+goal  = (1, 2, 3, 4, 5, 6, 7, 8, 0)
+
+astar(start, goal)
