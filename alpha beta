@@ -1,0 +1,38 @@
+def alpha_beta_trace(tree, depth=0, is_max=True, alpha=float('-inf'), beta=float('inf'), path="Root"):
+    indent = "  " * depth
+    role = "MAX" if is_max else "MIN"
+    
+    # Leaf node
+    if isinstance(tree, int):
+        print(f"{indent}[{path}] Leaf value: {tree}")
+        return tree
+    
+    print(f"{indent}[{path}] {role} node | alpha={alpha}, beta={beta}")
+    
+    if is_max:
+        best = float('-inf')
+        for i, branch in enumerate(tree):
+            val = alpha_beta_trace(branch, depth + 1, False, alpha, beta, f"{path}->{i}")
+            best = max(best, val)
+            alpha = max(alpha, best)
+            if beta <= alpha:
+                print(f"{indent}  ✂️ PRUNED remaining branches at {path} (beta={beta} <= alpha={alpha})")
+                break
+        print(f"{indent}[{path}] {role} returns: {best}")
+        return best
+    else:
+        best = float('inf')
+        for i, branch in enumerate(tree):
+            val = alpha_beta_trace(branch, depth + 1, True, alpha, beta, f"{path}->{i}")
+            best = min(best, val)
+            beta = min(beta, best)
+            if beta <= alpha:
+                print(f"{indent}  PRUNED remaining branches at {path} (beta={beta} <= alpha={alpha})")
+                break
+        print(f"{indent}[{path}] {role} returns: {best}")
+        return best
+
+
+game_tree = [[[10, 9], [14, 18]], [[5, 4], [5, 3]]]
+optimal_value = alpha_beta_trace(game_tree)
+print(f"\nOptimal Value: {optimal_value}")
